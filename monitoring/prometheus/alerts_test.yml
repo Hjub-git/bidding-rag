@@ -1,0 +1,283 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 1. BiddingServiceDown: positive firing + negative transient blip
+  - interval: 1m
+    input_series:
+      - series: 'up{job="spring-boot-backend"}'
+        values: '1 1 0 0 0 0'
+      - series: 'up{job="fastapi-rag"}'
+        values: '1 0 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BiddingServiceDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: BiddingServiceDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: BiddingServiceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: spring-boot-backend
+            exp_annotations:
+              summary: "Core service spring-boot-backend is down"
+              description: "Prometheus target spring-boot-backend has been unreachable for more than 1 minute."
+
+  # 2a. AsyncTaskZombieReclamationSpike: positive trigger (>5 in 10m for 2m)
+  - interval: 1m
+    input_series:
+      - series: 'bidding_async_tasks_reclaimed_total'
+        values: '0+0x3 0+2x10'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AsyncTaskZombieReclamationSpike
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: AsyncTaskZombieReclamationSpike
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Async task zombie lease reclamation spike"
+              description: "More than 5 zombie async tasks were reclaimed in the last 10 minutes."
+
+  # 2b. AsyncTaskZombieReclamationSpike: negative (<=5 in 10m)
+  - interval: 1m
+    input_series:
+      - series: 'bidding_async_tasks_reclaimed_total'
+        values: '0 0 0 1 1 1 2 2 2 2 2'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: AsyncTaskZombieReclamationSpike
+        exp_alerts: []
+
+  # 3a. BatchReviewDeadLetterBacklog: positive trigger via current gauge > 0
+  - interval: 1m
+    input_series:
+      - series: 'bidding_batch_review_dead_letter_current'
+        values: '0 0 2 2 2 2 2'
+      - series: 'bidding_batch_review_dead_letter_total'
+        values: '0 0 2 2 2 2 2'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BatchReviewDeadLetterBacklog
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: BatchReviewDeadLetterBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Batch review dead-letter backlog detected"
+              description: "Unresolved DEAD_LETTER batch review items remain (>0) or dead-letter count increased by >3 in 15m."
+
+  # 3b. BatchReviewDeadLetterBacklog: positive trigger via counter increase > 3
+  - interval: 1m
+    input_series:
+      - series: 'bidding_batch_review_dead_letter_current'
+        values: '0x12'
+      - series: 'bidding_batch_review_dead_letter_total'
+        values: '0 0 1 2 3 4 5 6 7 8 8 8'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: BatchReviewDeadLetterBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Batch review dead-letter backlog detected"
+              description: "Unresolved DEAD_LETTER batch review items remain (>0) or dead-letter count increased by >3 in 15m."
+
+  # 3c. BatchReviewDeadLetterBacklog: negative (current=0 and no new dead letters)
+  - interval: 1m
+    input_series:
+      - series: 'bidding_batch_review_dead_letter_current'
+        values: '0x12'
+      - series: 'bidding_batch_review_dead_letter_total'
+        values: '5x12'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: BatchReviewDeadLetterBacklog
+        exp_alerts: []
+
+  # 4a. LlmCircuitBreakerOpen: positive trigger (state == 2 for >= 1m)
+  - interval: 1m
+    input_series:
+      - series: 'llm_circuit_breaker_state'
+        values: '0 1 2 2 2 2'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LlmCircuitBreakerOpen
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: LlmCircuitBreakerOpen
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "LLM circuit breaker is OPEN"
+              description: "DeepSeek LLM circuit breaker has remained in OPEN state (>=2) for over 1 minute."
+
+  # 4b. LlmCircuitBreakerOpen: negative (CLOSED=0 / HALF_OPEN=1 only)
+  - interval: 1m
+    input_series:
+      - series: 'llm_circuit_breaker_state'
+        values: '0 1 1 0 0 0'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LlmCircuitBreakerOpen
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: LlmCircuitBreakerOpen
+        exp_alerts: []
+
+  # 5a. LlmFallbackRateHigh: positive trigger (rate > 0.1/s for 2m)
+  - interval: 1m
+    input_series:
+      - series: 'llm_circuit_breaker_fallbacks_total'
+        values: '0+10x10'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: LlmFallbackRateHigh
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: LlmFallbackRateHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LlmFallbackRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "LLM circuit breaker fallback rate is high"
+              description: "LLM fallback rate exceeded 0.1 req/s over the last 5 minutes."
+
+  # 5b. LlmFallbackRateHigh: negative (rate = 1/60 = 0.0167/s <= 0.1/s)
+  - interval: 1m
+    input_series:
+      - series: 'llm_circuit_breaker_fallbacks_total'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: LlmFallbackRateHigh
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: LlmFallbackRateHigh
+        exp_alerts: []
+
+  # 6a. RagQaTtftP95High: positive trigger (P95 > 3.5s for 2m)
+  - interval: 1m
+    input_series:
+      - series: 'rag_ttft_seconds_bucket{le="0.1"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="0.25"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="0.5"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="1.0"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="2.0"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="3.5"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="5.0"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="10.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="20.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="+Inf"}'
+        values: '0+10x10'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: RagQaTtftP95High
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: RagQaTtftP95High
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "RAG QA TTFT P95 latency is high"
+              description: "Streaming RAG QA time-to-first-token P95 exceeded 3.5s for over 2 minutes."
+
+  # 6b. RagQaTtftP95High: negative (P95 <= 0.5s)
+  - interval: 1m
+    input_series:
+      - series: 'rag_ttft_seconds_bucket{le="0.1"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="0.25"}'
+        values: '0x10'
+      - series: 'rag_ttft_seconds_bucket{le="0.5"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="1.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="2.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="3.5"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="5.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="10.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="20.0"}'
+        values: '0+10x10'
+      - series: 'rag_ttft_seconds_bucket{le="+Inf"}'
+        values: '0+10x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RagQaTtftP95High
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: RagQaTtftP95High
+        exp_alerts: []
+
+  # 7a. DocumentIngestFailureRateHigh: positive trigger (50% error rate, >=5 docs)
+  - interval: 1m
+    input_series:
+      - series: 'rag_ingest_total{status="success",file_type="pdf"}'
+        values: '0+1x10'
+      - series: 'rag_ingest_total{status="error",file_type="pdf"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: DocumentIngestFailureRateHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DocumentIngestFailureRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Document ingest failure rate is high"
+              description: "Document ingest non-success ratio exceeded 20% over the last 10 minutes (with >=5 total documents)."
+
+  # 7b. DocumentIngestFailureRateHigh: negative (10% error rate <= 20%)
+  - interval: 1m
+    input_series:
+      - series: 'rag_ingest_total{status="success",file_type="pdf"}'
+        values: '0+9x10'
+      - series: 'rag_ingest_total{status="error",file_type="docx"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: DocumentIngestFailureRateHigh
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: DocumentIngestFailureRateHigh
+        exp_alerts: []
+
+  # 7c. DocumentIngestFailureRateHigh: negative (100% success, zero error series)
+  - interval: 1m
+    input_series:
+      - series: 'rag_ingest_total{status="success",file_type="pdf"}'
+        values: '0+5x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: DocumentIngestFailureRateHigh
+        exp_alerts: []

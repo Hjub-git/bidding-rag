@@ -1,0 +1,166 @@
+/* =====================================================================
+   全局设计系统 —— 政企招投标智能清标与辅助评标平台（轻量化政企风格）
+   纯白卡片 / 浅灰画布 / 科技蓝主色 #165DFF / 零渐变 / 零光晕阴影 / 等宽数字
+   ===================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+  --brand-primary: #165DFF;
+  --brand-primary-hover: #0E42D2;
+  --brand-soft: #E8F3FF;
+  --bg-canvas: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F7F8FA;
+  --border-color: #E5E6EB;
+  --text-primary: #1D2129;
+  --text-secondary: #4E5969;
+  --text-muted: #86909C;
+  --radius-sm: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+#app {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* ---------- 卡片 ---------- */
+.el-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease;
+}
+
+.el-card:hover {
+  box-shadow: none !important;
+}
+
+.el-card__header {
+  border-bottom: 1px solid var(--border-color) !important;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+/* ---------- 按钮 ---------- */
+.el-button {
+  border-radius: var(--radius-sm);
+}
+
+.el-button--primary {
+  background-color: var(--brand-primary) !important;
+  border: 1px solid var(--brand-primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: var(--brand-primary-hover) !important;
+  border-color: var(--brand-primary-hover) !important;
+  opacity: 1;
+  box-shadow: none !important;
+}
+
+.el-button--primary.is-plain {
+  background-color: var(--brand-soft) !important;
+  border-color: #94BFFF !important;
+  color: var(--brand-primary) !important;
+}
+
+.el-button--primary.is-plain:hover,
+.el-button--primary.is-plain:focus {
+  background-color: var(--brand-primary) !important;
+  border-color: var(--brand-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.el-button--primary.is-disabled,
+.el-button--primary.is-disabled:hover {
+  background-color: #94BFFF !important;
+  border-color: #94BFFF !important;
+  color: #FFFFFF !important;
+}
+
+/* ---------- 表格与等宽数字 ---------- */
+.num-cell,
+.tabular-nums,
+.el-table,
+.el-pagination,
+.el-input-number .el-input__inner,
+.el-input__inner {
+  font-variant-numeric: tabular-nums;
+}
+
+.el-table th.el-table__cell {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.el-table--border,
+.el-table--group {
+  border-color: var(--border-color) !important;
+}
+
+.el-table td.el-table__cell,
+.el-table th.el-table__cell.is-leaf {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.el-table .el-table__row:hover > td.el-table__cell {
+  background-color: var(--brand-soft) !important;
+}
+
+/* ---------- 分页 ---------- */
+.el-pagination.is-background .el-pager li:not(.disabled).active {
+  background-color: var(--brand-primary) !important;
+}
+
+/* ---------- 状态徽标 ---------- */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.status-open, .status-active, .status-accepted {
+  background: #E8FFEA;
+  color: #00B42A;
+}
+
+.status-closed, .status-rejected, .status-cancelled {
+  background: #FFECE8;
+  color: #F53F3F;
+}
+
+.status-submitted, .status-pending {
+  background: #FFF7E8;
+  color: #FF7D00;
+}

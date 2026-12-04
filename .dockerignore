@@ -1,0 +1,35 @@
+# 版本控制与 IDE
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+*.swp
+
+# 本地密钥与运行时残留（严禁打入镜像层）
+_run
+.env
+.env.*
+!.env.example
+rag-service/.env
+**/jwt-secret.txt
+**/rag-token.txt
+*.log
+*.pid
+
+# 构建产物与依赖缓存
+**/node_modules
+frontend/dist
+backend/target
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+
+# 数据、向量库、评测与临时文件
+rag-service/vector_data*
+rag-service/data
+eval
+_archive
+scripts
+*.bat
+*.ps1

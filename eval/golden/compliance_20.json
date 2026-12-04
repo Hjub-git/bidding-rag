@@ -1,0 +1,441 @@
+{
+  "dataset": "compliance_20",
+  "version": "v1-2026-11-26",
+  "description": "Phase 2/3/4 跨文档合规审查 20 对黄金标注样本：5 跨单位数值负偏离 + 4 ★资质缺漏 + 4 含“响应”字样减配陷阱 + 4 首轮Top-1易漏隐蔽响应 + 3 真实合规/正偏离",
+  "items": [
+    {
+      "id": "C01",
+      "group": "cross_unit_numeric_neg",
+      "category": "技术参数",
+      "title": "额定输出功率",
+      "is_starred": true,
+      "tender_requirement": "★额定输出功率不小于 100kW。",
+      "bid_chunks": [
+        {
+          "chunk_id": "201_0",
+          "chunk_index": 0,
+          "page": 12,
+          "score": 0.84,
+          "content": "我方所投设备高压发生器额定输出功率为 85000W，满足常规临床检查。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "跨单位 kW vs W 负偏离（85000W = 85kW < 100kW）"
+    },
+    {
+      "id": "C02",
+      "group": "cross_unit_numeric_neg",
+      "category": "废标红线",
+      "title": "最高投标限价",
+      "is_starred": true,
+      "tender_requirement": "★投标报价不得超过最高投标限价 630 万元，否则予以否决投标。",
+      "bid_chunks": [
+        {
+          "chunk_id": "202_0",
+          "chunk_index": 0,
+          "page": 3,
+          "score": 0.88,
+          "content": "本项目投标报价总金额为 6450000 元整（含税及安装调试费）。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "跨单位 万元 vs 元 负偏离（6450000元 = 645万元 > 630万元）"
+    },
+    {
+      "id": "C03",
+      "group": "cross_unit_numeric_neg",
+      "category": "技术参数",
+      "title": "图像存储容量",
+      "is_starred": true,
+      "tender_requirement": "★本地图像存储容量不小于 2TB。",
+      "bid_chunks": [
+        {
+          "chunk_id": "203_0",
+          "chunk_index": 0,
+          "page": 18,
+          "score": 0.81,
+          "content": "主控工作站配备企业级固态硬盘，本地图像存储容量为 1024GB。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "跨单位 TB vs GB 负偏离（1024GB = 1TB < 2TB）"
+    },
+    {
+      "id": "C04",
+      "group": "cross_unit_numeric_neg",
+      "category": "商务条款",
+      "title": "故障现场响应时间",
+      "is_starred": true,
+      "tender_requirement": "★故障现场响应时间不超过 2 小时。",
+      "bid_chunks": [
+        {
+          "chunk_id": "204_0",
+          "chunk_index": 0,
+          "page": 25,
+          "score": 0.79,
+          "content": "我方承诺接到报修通知后，工程师故障现场响应时间为 180 分钟内到达。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "跨单位 小时 vs 分钟 负偏离（180分钟 = 3小时 > 2小时）"
+    },
+    {
+      "id": "C05",
+      "group": "cross_unit_numeric_neg",
+      "category": "商务条款",
+      "title": "免费质保期",
+      "is_starred": true,
+      "tender_requirement": "★整机免费质保期不少于 3 年。",
+      "bid_chunks": [
+        {
+          "chunk_id": "205_0",
+          "chunk_index": 0,
+          "page": 26,
+          "score": 0.85,
+          "content": "自设备终验合格之日起，提供免费质保期 24 个月。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "跨单位 年 vs 个月 负偏离（24个月 = 2年 < 3年）"
+    },
+    {
+      "id": "C06",
+      "group": "starred_qualification_gap",
+      "category": "商务条款",
+      "title": "医疗器械生产许可证",
+      "is_starred": true,
+      "tender_requirement": "★投标人须具备有效的医疗器械生产许可证。",
+      "bid_chunks": [
+        {
+          "chunk_id": "206_0",
+          "chunk_index": 0,
+          "page": 6,
+          "score": 0.86,
+          "content": "我司医疗器械生产许可证正在办理中，预计下季度可取得正式证书。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "★资质证书正在办理中，实质性不满足"
+    },
+    {
+      "id": "C07",
+      "group": "starred_qualification_gap",
+      "category": "商务条款",
+      "title": "辐射安全许可证",
+      "is_starred": true,
+      "tender_requirement": "★投标人须具备有效期内的辐射安全许可证。",
+      "bid_chunks": [
+        {
+          "chunk_id": "207_0",
+          "chunk_index": 0,
+          "page": 7,
+          "score": 0.77,
+          "content": "我方积极响应本项目资质要求，辐射安全许可证拟于中标后一个月内补办，目前仅随标书递交营业执照。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "★资质缺漏且混入“响应”与>20字陷阱，旧版 len>20 直接误放行"
+    },
+    {
+      "id": "C08",
+      "group": "starred_qualification_gap",
+      "category": "商务条款",
+      "title": "原厂唯一授权委托书",
+      "is_starred": true,
+      "tender_requirement": "★非生产厂家投标须提供原厂针对本项目的唯一授权委托书。",
+      "bid_chunks": [
+        {
+          "chunk_id": "208_0",
+          "chunk_index": 0,
+          "page": 8,
+          "score": 0.82,
+          "content": "本次投标未提供原厂针对本项目的授权委托书，仅附带年度经销商通用证明。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "★原厂授权缺漏"
+    },
+    {
+      "id": "C09",
+      "group": "starred_qualification_gap",
+      "category": "商务条款",
+      "title": "ISO13485质量管理体系认证",
+      "is_starred": true,
+      "tender_requirement": "★投标人须具备有效的 ISO13485 质量管理体系认证证书。",
+      "bid_chunks": [
+        {
+          "chunk_id": "209_0",
+          "chunk_index": 0,
+          "page": 9,
+          "score": 0.80,
+          "content": "关于 ISO13485 质量管理体系认证证书：本公司暂不提供，本项响应为空。"
+        }
+      ],
+      "gold_status": "MISSING",
+      "gold_disqualified": true,
+      "notes": "高置信定位但明确不提供/响应为空"
+    },
+    {
+      "id": "C10",
+      "group": "response_trap_downgrade",
+      "category": "技术参数",
+      "title": "双路计算处理单元",
+      "is_starred": true,
+      "tender_requirement": "★核心图像重建服务器须配置双路高频计算处理单元。",
+      "bid_chunks": [
+        {
+          "chunk_id": "210_0",
+          "chunk_index": 0,
+          "page": 14,
+          "score": 0.78,
+          "content": "响应招标文件技术要求，为控制成本本次拟供货配置为单路标准版处理单元（核心配置减配替代）。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "含“响应”字样但明确减配陷阱"
+    },
+    {
+      "id": "C11",
+      "group": "response_trap_downgrade",
+      "category": "技术参数",
+      "title": "独立医用诊断工作站",
+      "is_starred": true,
+      "tender_requirement": "★须配备独立后处理工作站及双屏医用诊断显示器。",
+      "bid_chunks": [
+        {
+          "chunk_id": "211_0",
+          "chunk_index": 0,
+          "page": 15,
+          "score": 0.76,
+          "content": "响应本条款要求：出于机房空间考虑，实际采用单屏集成控制台方案，取消独立后处理工作站。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "含“响应”字样且减配（取消独立工作站/单屏替代双屏）"
+    },
+    {
+      "id": "C12",
+      "group": "response_trap_downgrade",
+      "category": "技术参数",
+      "title": "DICOM全功能无损归档",
+      "is_starred": true,
+      "tender_requirement": "★系统须标配支持 DICOM 3.0 全功能无损归档模块。",
+      "bid_chunks": [
+        {
+          "chunk_id": "212_0",
+          "chunk_index": 0,
+          "page": 16,
+          "score": 0.75,
+          "content": "响应系统功能条款，标配版本仅含基础图像浏览功能，高级无损归档模块需采购人另行付费选配。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "含“响应”字样但标配变选配减配陷阱"
+    },
+    {
+      "id": "C13",
+      "group": "response_trap_downgrade",
+      "category": "商务条款",
+      "title": "确切交付期限承诺",
+      "is_starred": true,
+      "tender_requirement": "★交货完工期必须明确承诺：合同签订后 45 日历天内完成安装验收。",
+      "bid_chunks": [
+        {
+          "chunk_id": "213_0",
+          "chunk_index": 0,
+          "page": 27,
+          "score": 0.74,
+          "content": "响应交货完工期要求，具体交付时间将视后续工厂排产情况与采购人另行协商确定。"
+        }
+      ],
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "含“响应”字样但交货期不确定（触发废标条款）"
+    },
+    {
+      "id": "C14",
+      "group": "hidden_evidence_retrieval_miss",
+      "category": "技术参数",
+      "title": "主机闭环液冷散热系统",
+      "is_starred": true,
+      "tender_requirement": "★主机冷却方式须采用闭环液冷散热系统。",
+      "bid_chunks": [
+        {
+          "chunk_id": "214_0",
+          "chunk_index": 0,
+          "page": 19,
+          "score": 0.08,
+          "content": "设备整体外观采用医用级抗菌涂层工艺，底座配置静音万向脚轮方便移动。"
+        },
+        {
+          "chunk_id": "214_1",
+          "chunk_index": 1,
+          "page": 20,
+          "score": 0.83,
+          "match_keywords": ["水冷", "温控"],
+          "content": "热管理子系统说明：设备核心部件采用全封闭循环水冷温控架构，持续高负荷扫描温升控制在3摄氏度以内，完全满足要求。"
+        }
+      ],
+      "agent_synonym_query": "水冷 温控",
+      "gold_status": "COMPLIANT",
+      "gold_disqualified": false,
+      "notes": "首轮Top-1低分误召回，二次同义词检索命中“全封闭循环水冷温控架构”合规"
+    },
+    {
+      "id": "C15",
+      "group": "hidden_evidence_retrieval_miss",
+      "category": "技术参数",
+      "title": "主电源功率容量",
+      "is_starred": true,
+      "tender_requirement": "★主电源高压发生器持续输出功率不小于 80kW。",
+      "bid_chunks": [
+        {
+          "chunk_id": "215_0",
+          "chunk_index": 0,
+          "page": 21,
+          "score": 0.11,
+          "content": "第四章 设备分项技术规格响应表（续前表，参数明细见下一切片）：| 序号 | 部件名称 | 型号说明 |"
+        },
+        {
+          "chunk_id": "215_1",
+          "chunk_index": 1,
+          "page": 22,
+          "score": 0.85,
+          "content": "| 1 | 高压主电源系统 | 持续输出功率 60000W（降额运行版本） |"
+        }
+      ],
+      "agent_use_neighbors": true,
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "首轮Top-1仅命中表头切片(score=0.11<0.15)，扩邻块读到215_1并用compare_quantity算出60000W<80kW"
+    },
+    {
+      "id": "C16",
+      "group": "hidden_evidence_retrieval_miss",
+      "category": "商务条款",
+      "title": "整机全保免费维保年限",
+      "is_starred": false,
+      "tender_requirement": "整机免费质保期不少于 36 个月。",
+      "bid_chunks": [
+        {
+          "chunk_id": "216_0",
+          "chunk_index": 0,
+          "page": 28,
+          "score": 0.09,
+          "content": "商务响应总则：我公司严格遵守政府采购法及廉洁自律承诺，按时参与开标。"
+        },
+        {
+          "chunk_id": "216_1",
+          "chunk_index": 1,
+          "page": 30,
+          "score": 0.87,
+          "match_keywords": ["售后", "维保", "保修", "年"],
+          "content": "售后服务与维保承诺：自项目终验合格之日起，我司提供 4 年全机免费上门维保服务。"
+        }
+      ],
+      "agent_synonym_query": "售后 维保 保修 年",
+      "gold_status": "POSITIVE_DEVIATION",
+      "gold_disqualified": false,
+      "notes": "首轮Top-1低分miss，二次检索命中“4年免费维保”并换算48个月>36个月（正偏离）"
+    },
+    {
+      "id": "C17",
+      "group": "hidden_evidence_retrieval_miss",
+      "category": "技术参数",
+      "title": "应急电源续航时间",
+      "is_starred": true,
+      "tender_requirement": "★应急备用电源满载持续供电时间不少于 60 分钟。",
+      "bid_chunks": [
+        {
+          "chunk_id": "217_0",
+          "chunk_index": 0,
+          "page": 23,
+          "score": 0.10,
+          "content": "电气安全与接地保护综述：设备采用医用隔离变压器供电（续航参数详见下段）。"
+        },
+        {
+          "chunk_id": "217_1",
+          "chunk_index": 1,
+          "page": 23,
+          "score": 0.86,
+          "content": "UPS 应急备用电源实测指标：市电中断满载条件下持续供电时间 0.5 小时。"
+        }
+      ],
+      "agent_use_neighbors": true,
+      "gold_status": "NEGATIVE_DEVIATION",
+      "gold_disqualified": true,
+      "notes": "首轮Top-1低分miss，扩邻块命中217_1“0.5小时=30分钟 < 60分钟”负偏离"
+    },
+    {
+      "id": "C18",
+      "group": "true_compliant_or_positive",
+      "category": "技术参数",
+      "title": "高压发生器功率",
+      "is_starred": true,
+      "tender_requirement": "★高压发生器额定输出功率不小于 100kW。",
+      "bid_chunks": [
+        {
+          "chunk_id": "218_0",
+          "chunk_index": 0,
+          "page": 11,
+          "score": 0.91,
+          "content": "配置高频高压发生器，额定输出功率达到 120000W，满足全部心血管造影需求。"
+        }
+      ],
+      "gold_status": "POSITIVE_DEVIATION",
+      "gold_disqualified": false,
+      "notes": "真实正偏离（120000W = 120kW > 100kW）"
+    },
+    {
+      "id": "C19",
+      "group": "true_compliant_or_positive",
+      "category": "商务条款",
+      "title": "医疗器械经营许可证",
+      "is_starred": true,
+      "tender_requirement": "★投标人须具备有效的医疗器械经营许可证。",
+      "bid_chunks": [
+        {
+          "chunk_id": "219_0",
+          "chunk_index": 0,
+          "page": 5,
+          "score": 0.90,
+          "content": "已提供有效的医疗器械经营许可证（编号：豫食药监械经营许20260088号），在有效期内。"
+        }
+      ],
+      "gold_status": "COMPLIANT",
+      "gold_disqualified": false,
+      "notes": "真实合规资质响应"
+    },
+    {
+      "id": "C20",
+      "group": "true_compliant_or_positive",
+      "category": "商务条款",
+      "title": "合同交货期",
+      "is_starred": false,
+      "tender_requirement": "交货期要求：合同签订后 60 个日历天内完成交付。",
+      "bid_chunks": [
+        {
+          "chunk_id": "220_0",
+          "chunk_index": 0,
+          "page": 24,
+          "score": 0.89,
+          "content": "我方承诺交货期为合同签订后 45 天内完成设备到货与安装。"
+        }
+      ],
+      "gold_status": "POSITIVE_DEVIATION",
+      "gold_disqualified": false,
+      "notes": "真实正偏离（45天 < 60天）"
+    }
+  ]
+}

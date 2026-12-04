@@ -1,0 +1,40 @@
+services:
+  fake-llm:
+    image: python:3.11-slim
+    restart: unless-stopped
+    environment:
+      PYTHONUNBUFFERED: "1"
+      FAKE_LLM_HOST: 0.0.0.0
+      FAKE_LLM_PORT: "18080"
+    volumes:
+      - ./tests/e2e/fake_llm_server.py:/app/fake_llm_server.py:ro
+    command: ["python", "/app/fake_llm_server.py"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18080/health', timeout=2).read()",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    networks:
+      - internal
+
+  rag-service:
+    environment:
+      DEEPSEEK_BASE_URL: http://fake-llm:18080/v1
+      DEEPSEEK_API_KEY: sk-e2e-stub-key
+      RAG_RERANK_ENABLED: "false"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      fake-llm:
+        condition: service_healthy
+
+  backend:
+    ports:
+      - "${E2E_BACKEND_PORT:-8080}:8080"

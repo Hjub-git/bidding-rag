@@ -1,0 +1,65 @@
+{
+  "template_id": "public_tender",
+  "name": "公开招标标准模板（货物/设备采购）",
+  "procurement_method": "公开招标",
+  "legal_basis": "《中华人民共和国招标投标法》《中华人民共和国政府采购法》及其实施条例",
+  "min_notice_days": 20,
+  "description": "适用于公开招标方式采购医疗、科研、工业等货物及设备类项目，遵循法定不少于20日公告期、投标保证金不超过预算2%及综合评分法规范。",
+  "default_scoring_weights": {
+    "price": 30,
+    "technical": 50,
+    "commercial": 20
+  },
+  "default_qualifications": [
+    "具有独立承担民事责任的能力（提供有效营业执照或事业单位法人证书）",
+    "具有良好的商业信誉和健全的财务会计制度",
+    "具有履行合同所必需的设备和专业技术能力",
+    "有依法缴纳税收和社会保障资金的良好记录",
+    "参加采购活动前三年内，在经营活动中没有重大违法记录",
+    "未被列入失信被执行人、重大税收违法失信主体、政府采购严重违法失信行为记录名单"
+  ],
+  "chapters": [
+    {
+      "key": "01_招标公告",
+      "file": "01_招标公告.md",
+      "title": "第一章 招标公告",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "02_投标人须知前附表",
+      "file": "02_投标人须知前附表.md",
+      "title": "第二章 投标人须知前附表",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "03_评标办法",
+      "file": "03_评标办法.md",
+      "title": "第三章 评标办法",
+      "deterministic": false,
+      "confidence": "MEDIUM"
+    },
+    {
+      "key": "04_合同主要条款",
+      "file": "04_合同主要条款.md",
+      "title": "第四章 合同主要条款",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "05_技术规格书",
+      "file": "05_技术规格书.md",
+      "title": "第五章 技术规格书",
+      "deterministic": false,
+      "confidence": "LOW"
+    },
+    {
+      "key": "06_投标文件格式要求",
+      "file": "06_投标文件格式要求.md",
+      "title": "第六章 投标文件格式要求",
+      "deterministic": true,
+      "confidence": "HIGH"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+groups:
+  - name: bidding-rag-core-alerts
+    interval: 1m
+    rules:
+      - alert: BiddingServiceDown
+        expr: up{job=~"spring-boot-backend|fastapi-rag"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Core service {{ $labels.job }} is down"
+          description: "Prometheus target {{ $labels.job }} has been unreachable for more than 1 minute."
+
+      - alert: AsyncTaskZombieReclamationSpike
+        expr: sum(increase(bidding_async_tasks_reclaimed_total[10m])) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Async task zombie lease reclamation spike"
+          description: "More than 5 zombie async tasks were reclaimed in the last 10 minutes."
+
+      - alert: BatchReviewDeadLetterBacklog
+        expr: (sum(bidding_batch_review_dead_letter_current) > 0) or (sum(increase(bidding_batch_review_dead_letter_total[15m])) > 3)
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Batch review dead-letter backlog detected"
+          description: "Unresolved DEAD_LETTER batch review items remain (>0) or dead-letter count increased by >3 in 15m."
+
+      - alert: LlmCircuitBreakerOpen
+        expr: max(llm_circuit_breaker_state) >= 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM circuit breaker is OPEN"
+          description: "DeepSeek LLM circuit breaker has remained in OPEN state (>=2) for over 1 minute."
+
+      - alert: LlmFallbackRateHigh
+        expr: sum(rate(llm_circuit_breaker_fallbacks_total[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM circuit breaker fallback rate is high"
+          description: "LLM fallback rate exceeded 0.1 req/s over the last 5 minutes."
+
+      - alert: RagQaTtftP95High
+        expr: histogram_quantile(0.95, sum(rate(rag_ttft_seconds_bucket[5m])) by (le)) > 3.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RAG QA TTFT P95 latency is high"
+          description: "Streaming RAG QA time-to-first-token P95 exceeded 3.5s for over 2 minutes."
+
+      - alert: DocumentIngestFailureRateHigh
+        expr: (sum(increase(rag_ingest_total{status!="success"}[10m])) / clamp_min(sum(increase(rag_ingest_total[10m])), 1)) > 0.2 and sum(increase(rag_ingest_total[10m])) >= 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Document ingest failure rate is high"
+          description: "Document ingest non-success ratio exceeded 20% over the last 10 minutes (with >=5 total documents)."

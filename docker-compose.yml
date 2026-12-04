@@ -1,0 +1,212 @@
+name: bidding-rag
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请配置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-bidding_system}
+      MYSQL_USER: ${DB_USER:-bidding}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请配置 DB_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_rag_tables.sql:/docker-entrypoint-initdb.d/02_rag_tables.sql:ro
+      - ./database/04_rag_v2_extensions.sql:/docker-entrypoint-initdb.d/04_rag_v2_extensions.sql:ro
+      - ./database/05_tender_docgen_extensions.sql:/docker-entrypoint-initdb.d/05_tender_docgen_extensions.sql:ro
+      - ./database/06_bid_compliance.sql:/docker-entrypoint-initdb.d/06_bid_compliance.sql:ro
+      - ./database/07_evaluation_reports.sql:/docker-entrypoint-initdb.d/07_evaluation_reports.sql:ro
+      - ./database/08_async_tasks.sql:/docker-entrypoint-initdb.d/08_async_tasks.sql:ro
+      - ./database/08_collusion_reports.sql:/docker-entrypoint-initdb.d/08_collusion_reports.sql:ro
+      - ./database/09_expert_evaluations.sql:/docker-entrypoint-initdb.d/09_expert_evaluations.sql:ro
+      - ./database/10_bid_quotations.sql:/docker-entrypoint-initdb.d/10_bid_quotations.sql:ro
+      - ./database/11_batch_review_orchestration.sql:/docker-entrypoint-initdb.d/11_batch_review_orchestration.sql:ro
+      - ./database/12_business_alignment.sql:/docker-entrypoint-initdb.d/12_business_alignment.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/13_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - internal
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?请配置 REDIS_PASSWORD}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"${REDIS_PASSWORD:?请配置 REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - internal
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200\" <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - internal
+
+  rag-service:
+    build:
+      context: .
+      dockerfile: rag-service/Dockerfile
+      args:
+        HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+        PRELOAD_MODELS: ${PRELOAD_MODELS:-true}
+        PRELOAD_RERANKER: ${PRELOAD_RERANKER:-false}
+        EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+        RERANK_MODEL: ${RAG_RERANK_MODEL:-BAAI/bge-reranker-base}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      TZ: Asia/Shanghai
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?请配置 DEEPSEEK_API_KEY}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      RAG_INTERNAL_TOKEN: ${RAG_INTERNAL_TOKEN:?请配置至少16字符的 RAG_INTERNAL_TOKEN}
+      RAG_RETRIEVAL_SOURCE: v2
+      # 生产默认启用 Qdrant 原生 Dense+Sparse 混合检索（支持多副本且无 Chroma HNSW 损坏风险）
+      VECTOR_STORE: ${VECTOR_STORE:-qdrant}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-bidding_chunks}
+      RAG_VECTOR_DB_PATH: /data/vector_data
+      RAG_DATA_ROOT: /data/uploads
+      UPLOAD_ROOT: /data/uploads
+      RAG_RERANK_ENABLED: ${RAG_RERANK_ENABLED:-false}
+      RAG_RERANK_MODEL: ${RAG_RERANK_MODEL:-BAAI/bge-reranker-base}
+      RAG_RERANK_API_URL: ${RAG_RERANK_API_URL:-}
+      RAG_RERANK_API_KEY: ${RAG_RERANK_API_KEY:-}
+      RAG_RERANK_REFUSAL_THRESHOLD: ${RAG_RERANK_REFUSAL_THRESHOLD:-0}
+      RAG_PROMPT_K: ${RAG_PROMPT_K:-6}
+      RAG_NEIGHBOR_WINDOW: ${RAG_NEIGHBOR_WINDOW:-0}
+      RAG_PRELOAD: "true"
+      RAG_WORKERS: ${RAG_WORKERS:-1}
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-1}
+      TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-1}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+    volumes:
+      - rag_vector_data:/data/vector_data
+      - backend_uploads:/data/uploads:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    networks:
+      - internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 35s
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-bidding_system}
+      DB_USER: ${DB_USER:-bidding}
+      DB_PASSWORD: ${DB_PASSWORD:?请配置 DB_PASSWORD}
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请配置 REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?请配置至少32字符的 JWT_SECRET}
+      RAG_PYTHON_URL: http://rag-service:8000
+      RAG_INTERNAL_TOKEN: ${RAG_INTERNAL_TOKEN:?请配置至少16字符的 RAG_INTERNAL_TOKEN}
+      RAG_DATA_ROOT: /data/uploads
+      # 通过 HTTP Multipart 向 rag-service 传文件流，无需跨容器共享本地目录
+      RAG_UPLOAD_TRANSPORT: multipart
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:*,http://127.0.0.1:*}
+    volumes:
+      - backend_uploads:/data/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rag-service:
+        condition: service_healthy
+    networks:
+      - internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/usr/share/prometheus/console_libraries
+      - --web.console.templates=/usr/share/prometheus/consoles
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - internal
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - internal
+
+volumes:
+  mysql_data:
+  redis_data:
+  qdrant_data:
+  rag_vector_data:
+  backend_uploads:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  internal:
+    driver: bridge

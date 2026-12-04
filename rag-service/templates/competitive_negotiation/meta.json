@@ -1,0 +1,65 @@
+{
+  "template_id": "competitive_negotiation",
+  "name": "竞争性谈判标准模板（非招标采购）",
+  "procurement_method": "竞争性谈判",
+  "legal_basis": "《中华人民共和国政府采购法》及《政府采购非招标采购方式管理办法》（财政部令第74号）",
+  "min_notice_days": 3,
+  "description": "适用于需求紧急、技术复杂或公开招标流标后转行的竞争性谈判采购项目，实行谈判小组分别谈判与最终报价评审。",
+  "default_scoring_weights": {
+    "price": 50,
+    "technical": 35,
+    "commercial": 15
+  },
+  "default_qualifications": [
+    "具有独立承担民事责任的能力（提供有效营业执照或相关登记证书）",
+    "具有良好的商业信誉和健全的财务会计制度",
+    "具有履行合同所必需的设备和专业技术能力",
+    "有依法缴纳税收和社会保障资金的良好记录",
+    "参加政府采购活动前三年内，在经营活动中没有重大违法记录",
+    "未被列入失信被执行人、重大税收违法失信主体及政府采购严重违法失信行为记录名单"
+  ],
+  "chapters": [
+    {
+      "key": "01_招标公告",
+      "file": "01_招标公告.md",
+      "title": "第一章 竞争性谈判公告",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "02_投标人须知前附表",
+      "file": "02_投标人须知前附表.md",
+      "title": "第二章 供应商须知前附表",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "03_评标办法",
+      "file": "03_评标办法.md",
+      "title": "第三章 谈判评审办法",
+      "deterministic": false,
+      "confidence": "MEDIUM"
+    },
+    {
+      "key": "04_合同主要条款",
+      "file": "04_合同主要条款.md",
+      "title": "第四章 合同主要条款",
+      "deterministic": true,
+      "confidence": "HIGH"
+    },
+    {
+      "key": "05_技术规格书",
+      "file": "05_技术规格书.md",
+      "title": "第五章 技术规格书",
+      "deterministic": false,
+      "confidence": "LOW"
+    },
+    {
+      "key": "06_投标文件格式要求",
+      "file": "06_投标文件格式要求.md",
+      "title": "第六章 响应文件格式要求",
+      "deterministic": true,
+      "confidence": "HIGH"
+    }
+  ]
+}

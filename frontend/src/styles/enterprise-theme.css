@@ -1,0 +1,104 @@
+/* =====================================================================
+   政企清标平台企业级浅色主题（纯平 / 4px 圆角 / 零渐变 / 等宽数字对齐）
+   ===================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+  --brand-primary: #165DFF;
+  --brand-primary-hover: #0E42D2;
+  --brand-soft: #E8F3FF;
+  --bg-canvas: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F7F8FA;
+  --border-color: #E5E6EB;
+  --text-primary: #1D2129;
+  --text-secondary: #4E5969;
+  --text-muted: #86909C;
+  --radius-sm: 4px;
+}
+
+html, body, button, input, select, textarea {
+  font-family: var(--font-sans);
+}
+
+/* 全局金额、表格、分页与数字输入框强制等宽数字对齐 */
+.num-cell,
+.tabular-nums,
+.el-table,
+.el-table .num-cell,
+.el-pagination,
+.el-input-number .el-input__inner,
+.el-input__inner {
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+
+/* 表格表头与单元格内边距，统一浅灰表头 #F7F8FA */
+.el-table th.el-table__cell {
+  background-color: #F7F8FA !important;
+  color: #1D2129;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.el-table td.el-table__cell {
+  padding: 10px 0;
+}
+
+.el-table--small th.el-table__cell,
+.el-table--small td.el-table__cell {
+  padding: 10px 0;
+}
+
+/* 表格内文字操作链紧凑间距 */
+.el-table .el-button--text {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  margin-left: 0;
+  margin-right: 10px;
+}
+
+.el-table .el-button--text:last-child {
+  margin-right: 0;
+}
+
+/* 统一 4px 锐利圆角与无阴影纯平风格 */
+.el-dialog,
+.el-card,
+.el-input__inner,
+.el-textarea__inner,
+.el-button,
+.el-tag {
+  border-radius: 4px;
+}
+
+.el-dialog {
+  box-shadow: none !important;
+  border: 1px solid #E5E6EB;
+}
+
+.el-dropdown-menu {
+  box-shadow: none !important;
+  border: 1px solid #E5E6EB !important;
+  border-radius: 4px !important;
+}
+
+/* Element UI 进度条与选项卡扁平化 */
+.el-progress-bar__outer {
+  background-color: #F2F3F5;
+  border-radius: 4px;
+}
+
+.el-progress-bar__inner {
+  border-radius: 4px;
+}
+
+.el-tabs__active-bar {
+  background-color: var(--brand-primary);
+}
+
+.el-tabs__item.is-active,
+.el-tabs__item:hover {
+  color: var(--brand-primary);
+}

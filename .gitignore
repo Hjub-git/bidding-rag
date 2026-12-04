@@ -1,0 +1,51 @@
+
+# ── 依赖 / 构建产物 ──────────────────────────────────────────
+node_modules/
+dist/
+target/
+backend/target/
+frontend/dist/
+frontend/node_modules/
+*.class
+*.jar
+*.war
+
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ── 密钥 / 运行产物 ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+_run/
+backups/
+*.log
+*.pid
+jwt-secret.txt
+rag-token.txt
+
+# ── 运行时数据目录 ──────────────────────────────────────────
+vector_data*/
+data/
+rag-service/data/
+demo-fixtures/
+
+# ── 评测中间产物 ────────────────────────────────────────────
+eval/*.json
+eval/vector_*/
+eval/runs/
+!eval/baseline_seed80.json
+!eval/_rewrite_strict.json
+
+# ── IDE / 编辑器 / 系统 ─────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
