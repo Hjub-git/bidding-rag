@@ -43,6 +43,7 @@ os.environ.setdefault("RAG_INTERNAL_TOKEN", "pytest-secure-internal-token-2026")
 from app.core.config import Config  # noqa: E402
 from app.core.llm_utils import extract_first_json_object, resolve_deepseek_endpoint  # noqa: E402
 from app.parsers.document_parser import (  # noqa: E402
+    _clean_table_rows,
     extract_blocks,
     extract_docx_blocks_rich,
     extract_pdf_blocks,
@@ -197,6 +198,26 @@ def test_pdf_cross_page_table_inherits_previous_header(tmp_path):
     assert p2_md.startswith("| No | Parameter | Requirement |\n| --- | --- | --- |")
     assert "| 3 | Storage | >= 2TB |" in p2_md
     assert "| 4 | Warranty | >= 36 months |" in p2_md
+
+
+def test_clean_table_rows_drops_ghost_empty_columns_only():
+    """PyMuPDF 1.27+ 相邻框线产生的全空幽灵列应被剔除，但有表头的真实列应保留。"""
+    ghost_rows = [
+        ["Item", "", "Criteria", "", "MaxScore"],
+        ["1", "", "Architecture", "", "30"],
+        ["", "", "", "", ""],
+    ]
+    assert _clean_table_rows(ghost_rows) == [
+        ["Item", "Criteria", "MaxScore"],
+        ["1", "Architecture", "30"],
+    ]
+
+    sparse_real_col = [
+        ["序号", "参数名称", "备注"],
+        ["1", "额定功率", ""],
+        ["2", "质保期", ""],
+    ]
+    assert _clean_table_rows(sparse_real_col) == sparse_real_col
 
 
 def test_xlsx_merged_banner_title_preserved_and_real_header_used(tmp_path):

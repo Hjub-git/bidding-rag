@@ -71,7 +71,7 @@ def _check_zip_safety(file_path: str) -> None:
 
 
 def _clean_table_rows(rows) -> List[List[str]]:
-    """清洗二维表格单元格的空白与管道符，剔除全空行。"""
+    """清洗二维表格单元格的空白与管道符，剔除全空行与全空幽灵列（兼容 PyMuPDF 1.27+ 相邻框线空列）。"""
     cleaned: List[List[str]] = []
     for row in rows or []:
         cells = [
@@ -80,7 +80,14 @@ def _clean_table_rows(rows) -> List[List[str]]:
         ]
         if any(cells):
             cleaned.append(cells)
-    return cleaned
+    if not cleaned:
+        return []
+    col_count = max(len(r) for r in cleaned)
+    padded = [r + [""] * (col_count - len(r)) for r in cleaned]
+    keep_cols = [c for c in range(col_count) if any(r[c] for r in padded)]
+    if not keep_cols:
+        return []
+    return [[r[c] for c in keep_cols] for r in padded]
 
 
 def _table_to_markdown(rows) -> str:
